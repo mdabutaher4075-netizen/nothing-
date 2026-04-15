@@ -1,0 +1,47 @@
+name: 9Hits_Fast_Success
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Points Farming
+        run: |
+          python - <<EOF
+          import requests
+          import time
+          import random
+
+          token = "08aa8c374e5713f7a572bae472c75cc4"
+          # সেশন নাম পাল্টে দিলাম যাতে নতুন করে শুরু হয়
+          session_name = f"gh_pro_{random.randint(100, 999)}"
+          url = f"https://9hits.com/api/worker/run?token={token}&session={session_name}"
+          
+          # ব্রাউজারকে নকল করার জন্য শক্তিশালী হেডার
+          headers = {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36',
+              'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+              'Accept-Language': 'en-US,en;q=0.5',
+              'Connection': 'keep-alive',
+              'Upgrade-Insecure-Requests': '1'
+          }
+
+          print(f"🚀 Success Mode Active (Session: {session_name})")
+          print("---------------------------------------------")
+
+          for i in range(360): # ৬ ঘণ্টা চলবে
+              try:
+                  # এখানে সেশন ব্যবহার করছি যাতে কানেকশন ড্রপ না করে
+                  with requests.Session() as s:
+                      r = s.get(url, headers=headers, timeout=20)
+                      if r.status_code == 200:
+                          print(f"✅ [{time.strftime('%H:%M:%S')}] Request {i+1}: SUCCESS - Points Sent!")
+                      else:
+                          print(f"⚠️ [{time.strftime('%H:%M:%S')}] Attempt {i+1}: Server Busy ({r.status_code}). Retrying...")
+              except Exception as e:
+                  print(f"❌ [{time.strftime('%H:%M:%S')}] Connection issue, skipping this minute...")
+              
+              # আপনার কথা মতো ঠিক ৬০ সেকেন্ড (১ মিনিট) ওয়েট
+              time.sleep(60) 
+          EOF
